@@ -1,0 +1,36 @@
+# Optional: Use this file if you want to run the backend inside a container
+# This maps your local code into the container for development
+
+
+services:
+  backend-dev:
+    image: maven:3.8-openjdk-21
+    container_name: regdb-backend-dev
+    working_dir: /app
+    volumes:
+      - ./registration-management-backend:/app
+      - ~/.m2:/root/.m2
+    ports:
+      - "8080:8080"
+    environment:
+      SPRING_PROFILES_ACTIVE: local
+      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/regdb
+      SPRING_DATASOURCE_USERNAME: reguser
+      SPRING_DATASOURCE_PASSWORD: regpass
+      MINIO_ENDPOINT: http://minio:9000
+      SPRING_RABBITMQ_HOST: rabbitmq
+      SPRING_REDIS_HOST: redis
+      OPENSEARCH_HOST: opensearch
+    command: mvn spring-boot:run -DskipTests
+    networks:
+      - infra_default
+    depends_on:
+      - postgres
+      - minio
+      - rabbitmq
+      - redis
+      - opensearch
+
+networks:
+  infra_default:
+    external: true
